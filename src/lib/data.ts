@@ -112,14 +112,13 @@ export const EXPERIENCE: readonly ExperienceEntry[] = [
   {
     id: "law-firm",
     company: "Escritório de advocacia internacional",
-    // TODO: job title at the law firm.
-    role: undefined,
-    // TODO: start month/year, e.g. "Novembro de 2025".
-    start: undefined,
+    role: "AI Engineering Intern",
+    start: "Setembro de 2026",
     end: "Atual",
     current: true,
     points: [
       "Desenvolvimento de soluções tecnológicas internas",
+      "Agentes de IA e workflows com n8n e APIs para automatizar atendimento e processos internos",
       "Manager ADV, o sistema interno de gestão jurídica do escritório",
       "Ana, assistente virtual com IA para atendimento e agendamento",
     ],
@@ -155,10 +154,9 @@ export const RECOGNITION: readonly Recognition[] = [
   {
     id: "fiap-next",
     event: "FIAP NEXT",
-    // TODO: year of the event.
-    year: undefined,
-    // TODO: placement and category, e.g. "1º lugar — UX Learning Challenge".
-    award: undefined,
+    year: "2026",
+    // TODO: category, if there is one, e.g. "3º lugar — UX Learning Challenge".
+    award: "3º lugar",
     // TODO: one sentence about the awarded project and the team.
     description: undefined,
     photo: {
@@ -193,7 +191,14 @@ export type FeaturedProject = {
 };
 
 // Academic visuals (ngo, ecopiso, agent, gsfront) are kept for the earlier projects.
-export type ProjectVisualKind = "ngo" | "ecopiso" | "agent" | "gsfront" | "manageradv" | "caixanovo";
+export type ProjectVisualKind =
+  | "ngo"
+  | "ecopiso"
+  | "agent"
+  | "gsfront"
+  | "manageradv"
+  | "sellora"
+  | "divina";
 
 export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
@@ -210,8 +215,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
       "Controle de acesso no banco por proprietário, trilha de auditoria e humano no circuito em cada etapa jurídica.",
       "Integrações reais: Claude (API da Anthropic), Google Agenda, Google Drive e Telegram (WhatsApp implementado e pausado).",
     ],
-    // TODO: real result, e.g. cases tracked, hours saved per week, consultations booked by Ana.
-    result: undefined,
+    result: "Mais de 100 consultas agendadas pela Ana.",
     tags: [
       "TanStack Start",
       "React 19",
@@ -237,35 +241,71 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     visual: "manageradv",
   },
   {
-    id: "caixa-novo",
-    name: "Caixa Novo",
-    client: "Distribuidora de frutas · 35 anos de mercado",
+    id: "sellora",
+    name: "Sellora",
+    client: "Produto próprio · sites para negócios locais",
     problem:
-      "Uma distribuidora de frutas com 35 anos de mercado precisava do fluxo de caixa, das contas a receber e das contas a pagar em um só lugar, feito para o dono e para o financeiro.",
+      "Negócios locais sem site, ou com um site desatualizado, são clientes em potencial. Mas encontrar cada um, entender o que falta e montar uma proposta toma horas de trabalho manual.",
     built:
-      "Um painel de fluxo de caixa que funciona no celular, com tema claro e escuro: visão geral, fluxo de caixa, contas a receber e a pagar, fechamento de gaveta, lançamentos e indicadores. Gera um resumo do dia pronto para enviar no WhatsApp, dá uma nota de pagador a cada cliente pelo histórico dos últimos 180 dias, concilia extratos OFX, CSV ou Excel com os lançamentos (valor exato e até 3 dias de diferença na data) e importa planilhas com sugestão de colunas e conferência antes de aplicar.",
+      "Um painel comercial para uma operação de criação de sites: CRM de leads com funil em Kanban, propostas com documento em PDF, clientes, projetos em nove etapas e financeiro. A Prospecção IA busca estabelecimentos por cidade e segmento no OpenStreetMap, confere a presença digital de cada um e classifica as oportunidades com uma nota de 0 a 100 justificada. Para cada lead escolhido, o app gera uma demonstração de site e a mensagem de abordagem, que passam por revisão antes de abrir no WhatsApp. Roda no navegador ou como aplicativo para Windows.",
     highlights: [
-      "Todo valor fica em centavos inteiros, sem erro de ponto flutuante.",
-      "A camada de cálculo é separada das telas.",
-      "Gráficos em SVG feitos à mão, sem biblioteca pesada.",
+      "Nada é enviado nem cobrado sozinho: cada demo e mensagem passa por aprovação, e o envio no WhatsApp é manual.",
+      "Fechar a venda cria cliente, projeto e parcelas a receber de uma vez. O financeiro só conta pagamentos registrados.",
+      "Dados no Supabase com controle de acesso no banco (RLS) e validação com Zod antes de gravar.",
+      "112 testes com Vitest, gráficos em SVG feitos à mão e versão desktop com Electron.",
     ],
-    tags: ["HTML", "CSS", "JavaScript", "SVG", "Python"],
-    // TODO: status ("Em uso" or "Em implantação").
+    tags: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind 4",
+      "Supabase",
+      "Zod",
+      "Vitest",
+      "Electron",
+      "OpenStreetMap",
+    ],
+    // TODO: status ("Em uso", "Em teste" or "Protótipo").
     status: undefined,
     links: [
-      { label: "GitHub", href: "https://github.com/LuisCrivellaro/Caixa-Novo" },
+      { label: "GitHub", href: "https://github.com/LuisCrivellaro/Sellora" },
       // TODO: add { label: "Demo", href: "..." } if there is a deploy.
     ],
-    linkNote: "Repositório público, só com dados de exemplo",
-    image: {
-      src: "/projects/caixa-novo.png",
-      width: 1340,
-      height: 1005,
-      alt: "Visão geral do Caixa Novo com dados de exemplo: saldo projetado, prazos médios e títulos a receber e a pagar nos próximos 7 dias",
-    },
-    visual: "caixanovo",
+    linkNote: "Repositório público. Sem Supabase, roda com dados fictícios",
+    visual: "sellora",
   },
-  // TODO: 03 — Divina App Conect (visual "divina"): what it is, who it's for, main features, stack, status, link, and the main screen to draw.
+  {
+    id: "divina-connect",
+    name: "Divina Connect",
+    client: "Comunidade Divina Providência",
+    problem:
+      "A Comunidade Divina Providência precisava reunir avisos, formações, fotos e a escala da Adoração Perpétua em um só lugar, acessível pelo celular.",
+    built:
+      "Um aplicativo web pensado para o celular: início com versículo do dia, próximos eventos e últimos avisos; etapas de formação com gravações em áudio e vídeo organizadas por ano; confirmação de presença nas formações do 1º Elo; escala da Adoração Perpétua; avisos do Conselho e das pastorais; galeria de fotos em álbuns e perfil com os eventos de cada membro.",
+    highlights: [
+      "Escala semanal da Adoração Perpétua com os 24 turnos de cada dia, horários vagos em destaque e contato da coordenação.",
+      "Modo escuro, redução de movimento e fonte ampliada, salvos no aparelho.",
+      "Rotas por arquivo com TanStack Router, formulários validados com Zod e deploy no Cloudflare Workers.",
+    ],
+    tags: [
+      "React 19",
+      "TypeScript",
+      "TanStack Start",
+      "TanStack Query",
+      "Tailwind 4",
+      "shadcn/ui",
+      "Zod",
+      "Vite",
+      "Cloudflare Workers",
+    ],
+    // TODO: status ("Em uso", "Em teste" or "Protótipo").
+    status: undefined,
+    links: [
+      { label: "GitHub", href: "https://github.com/LuisCrivellaro/divina-connect-app" },
+      // TODO: add { label: "App", href: "..." } if there is a deploy.
+    ],
+    visual: "divina",
+  },
   // TODO: 04 — RafaLink CRM (visual "rafalink"): what it is, who it's for, main features, stack, status, link, and the main screen to draw.
   // TODO: 05 — Dark Pool (visual "darkpool"): what it is, who it's for, main features, stack, status, link, and the main screen to draw.
 ];
@@ -302,7 +342,7 @@ export const EARLIER_PROJECTS: readonly EarlierProject[] = [
   },
 ];
 
-// TODO: add any tools used by projects 03–05.
+// TODO: add any tools used by projects 04–05.
 export const SKILLS = {
   Desenvolvimento: [
     "TypeScript",
@@ -310,6 +350,7 @@ export const SKILLS = {
     "React",
     "Next.js",
     "TanStack Start",
+    "Electron",
     "HTML",
     "CSS",
     "SQL",
@@ -318,6 +359,7 @@ export const SKILLS = {
   "Back-end e dados": [
     "Supabase / Postgres",
     "Drizzle ORM",
+    "Zod",
     "APIs REST",
     "Cloudflare Workers",
     "Power BI",
