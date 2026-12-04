@@ -319,34 +319,25 @@ function ManagerAdvVisual() {
   );
 }
 
-// Weekly cash in (up) and out (down); the last five weeks are the forecast built from
-// open receivables and payables.
-const CASH_IN = [44, 52, 38, 60, 48, 66, 54, 58, 46, 50, 56, 48, 60, 52];
-const CASH_OUT = [30, 36, 28, 40, 34, 44, 38, 30, 42, 34, 40, 32, 38, 36];
-const FORECAST_FROM = 9;
-const BAR_X = (i: number) => 96 + i * 20.5;
-const ZERO_Y = 208;
+// Sales funnel columns of the CRM; the highlighted card is a lead found by the AI prospecting
+// with its 0–100 score.
+const FUNNEL = [
+  { label: "NOVO", count: 4, cards: [44, 52, 38] },
+  { label: "CONTATADO", count: 3, cards: [48, 40, 54] },
+  { label: "PROPOSTA", count: 2, cards: [50, 36] },
+  { label: "GANHO", count: 1, cards: [42] },
+] as const;
+const COLUMN_X = (i: number) => 92.5 + i * 72;
 
-function balancePoints(from: number, to: number) {
-  let total = 0;
-  const points: string[] = [];
-  CASH_IN.forEach((value, i) => {
-    total += value - CASH_OUT[i];
-    if (i >= from && i <= to) points.push(`${BAR_X(i) + 5.5},${(188 - total * 0.3).toFixed(1)}`);
-  });
-  return points.join(" ");
-}
-
-function CaixaNovoVisual() {
+function SelloraVisual() {
   const reduced = useReducedMotion();
-  const barDelay = (i: number) => (i < FORECAST_FROM ? 0.1 + i * 0.06 : 0.85 + (i - FORECAST_FROM) * 0.06);
 
   return (
     <svg
       viewBox="0 0 400 300"
       className="h-full w-full"
       role="img"
-      aria-label="Tela de fluxo de caixa do Caixa Novo: entradas, saídas e saldo da semana, com gráfico de entradas e saídas e previsão das próximas semanas"
+      aria-label="Tela de leads do Sellora: funil em Kanban com as colunas Novo, Contatado, Proposta e Ganho, e um lead da Prospecção IA com nota 87 de 100 em destaque"
     >
       <AppWindow />
       <motion.g
@@ -357,10 +348,10 @@ function CaixaNovoVisual() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.4 }}
       >
-        {/* Sidebar: generic logo block and six sections, Cash flow active */}
+        {/* Sidebar: generic logo block and seven sections, Leads active */}
         <line x1="80.5" y1="25" x2="80.5" y2="289" stroke="var(--border)" />
         <rect x="18" y="33" width="40" height="11" fill="var(--border-strong)" />
-        {[40, 34, 44, 38, 42, 46].map((width, i) => {
+        {[40, 34, 44, 38, 42, 46, 36].map((width, i) => {
           const y = 58 + i * 20;
           return (
             <g key={i}>
@@ -373,123 +364,194 @@ function CaixaNovoVisual() {
                 fill={i === 1 ? "var(--fg)" : "var(--muted-2)"}
                 opacity={i === 1 ? 0.9 : 0.6}
               />
-              {i === 2 && (
-                <>
-                  <circle cx="69" cy={y + 1.75} r="4.5" fill="var(--fg)" />
-                  <text x="69" y={y + 4.2} fontSize="6.5" textAnchor="middle" fill="var(--bg)">
-                    7
-                  </text>
-                </>
-              )}
             </g>
           );
         })}
 
-        {/* Title and Day | Week | Month, Week active */}
+        {/* Title and tabs: Funil | Prospecção IA | Demos, Funil active */}
         <text x="92" y="43" fontSize="9" fill="var(--fg)">
-          Fluxo de caixa
+          Leads
         </text>
-        <rect x="302.5" y="32.5" width="75" height="13" fill="none" stroke="var(--border-strong)" />
-        <rect x="327.5" y="32.5" width="25" height="13" fill="var(--border-strong)" />
-        {[0, 1, 2].map((i) => (
+        <rect x="282.5" y="32.5" width="95" height="13" fill="none" stroke="var(--border-strong)" />
+        <rect x="282.5" y="32.5" width="30" height="13" fill="var(--border-strong)" />
+        {[
+          { x: 288, width: 19 },
+          { x: 318, width: 26 },
+          { x: 352, width: 20 },
+        ].map((tab, i) => (
           <rect
             key={i}
-            x={308 + i * 25}
+            x={tab.x}
             y="37.5"
-            width="14"
+            width={tab.width}
             height="3"
-            fill={i === 1 ? "var(--fg)" : "var(--muted-2)"}
-            opacity={i === 1 ? 0.9 : 0.6}
+            fill={i === 0 ? "var(--fg)" : "var(--muted-2)"}
+            opacity={i === 0 ? 0.9 : 0.6}
           />
         ))}
 
-        {/* KPIs */}
-        {[
-          { label: "ENTRADAS", value: "R$ 3,4 mi", color: "var(--accent)" },
-          { label: "SAÍDAS", value: "R$ 2,8 mi", color: "var(--muted)" },
-          { label: "SALDO", value: "+R$ 0,6 mi", color: "var(--fg)" },
-        ].map((kpi, i) => (
-          <g key={kpi.label}>
-            <rect x={92.5 + i * 96} y="54.5" width="93" height="34" fill="none" stroke="var(--border-strong)" />
-            <text x={100 + i * 96} y="67" fontSize="7" letterSpacing="0.6" fill="var(--muted)">
-              {kpi.label}
-            </text>
-            <text x={100 + i * 96} y="82" fontSize="9.5" fill={kpi.color}>
-              {kpi.value}
+        {/* Kanban columns */}
+        {FUNNEL.map((column, c) => {
+          const x = COLUMN_X(c);
+          return (
+            <g key={column.label}>
+              <text x={x} y="66" fontSize="6.5" letterSpacing="0.5" fill="var(--muted)">
+                {column.label} <tspan fill="var(--muted-2)">{column.count}</tspan>
+              </text>
+              <rect x={x} y="71" width="66" height="1" fill={c === 3 ? "var(--accent)" : "var(--border-strong)"} />
+              {column.cards.map((width, i) => {
+                const top = 80 + i * 40;
+                const scored = c === 0 && i === 0;
+                return (
+                  <motion.g key={i} variants={fadeUp(0.1 + c * 0.12 + i * 0.08)}>
+                    <rect
+                      x={x + 0.5}
+                      y={top + 0.5}
+                      width="65"
+                      height="33"
+                      fill={scored ? "var(--accent-dim)" : "var(--bg)"}
+                      stroke={scored ? "var(--accent)" : "var(--border)"}
+                    />
+                    <rect x={x + 6} y={top + 8} width={width} height="4.5" fill="var(--fg)" opacity="0.75" />
+                    <rect x={x + 6} y={top + 17} width={width - 14} height="3" fill="var(--muted-2)" opacity="0.6" />
+                    {scored ? (
+                      <text x={x + 6} y={top + 29} fontSize="6.5" fill="var(--accent)">
+                        HOT · 87
+                      </text>
+                    ) : (
+                      <rect x={x + 6} y={top + 25} width="18" height="3" fill="var(--muted)" opacity="0.5" />
+                    )}
+                  </motion.g>
+                );
+              })}
+            </g>
+          );
+        })}
+
+        {/* Demo and message waiting for approval before opening WhatsApp */}
+        <motion.g variants={fadeUp(0.9)}>
+          <rect x="92" y="244" width="282" height="34" fill="var(--bg)" />
+          <rect x="92" y="244" width="3" height="34" fill="var(--accent)" />
+          <text x="102" y="258" fontSize="7" letterSpacing="0.3" fill="var(--accent)">
+            DEMO + MENSAGEM · AGUARDANDO APROVAÇÃO
+          </text>
+          <rect x="102" y="265" width="132" height="3.5" fill="var(--muted-2)" opacity="0.6" />
+          <rect x="322" y="254" width="46" height="15" rx="2" fill="var(--accent)" />
+          <text x="345" y="264" fontSize="7.5" textAnchor="middle" fill="var(--bg)">
+            Aprovar
+          </text>
+        </motion.g>
+      </motion.g>
+    </svg>
+  );
+}
+
+// Adoration schedule for one day: an hour per row, open slots marked so someone can take them.
+const SHIFTS = [
+  { hour: "00h", width: 34 },
+  { hour: "01h", width: 0 },
+  { hour: "02h", width: 40 },
+  { hour: "03h", width: 0 },
+  { hour: "04h", width: 30 },
+  { hour: "05h", width: 38 },
+  { hour: "06h", width: 44 },
+] as const;
+
+function DivinaVisual() {
+  const reduced = useReducedMotion();
+
+  return (
+    <svg
+      viewBox="0 0 400 300"
+      className="h-full w-full"
+      role="img"
+      aria-label="Tela da Adoração Perpétua no Divina Connect: escala do dia por hora, com os horários vagos em destaque"
+    >
+      <rect width="400" height="300" fill="var(--bg)" />
+      <motion.g
+        // Reduced motion is only known after hydration: remount so it starts in the final state.
+        key={reduced ? "static" : "animated"}
+        style={MONO}
+        initial={reduced ? "visible" : "hidden"}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.4 }}
+      >
+        {/* Phone frame */}
+        <rect
+          x="138.5"
+          y="12.5"
+          width="123"
+          height="275"
+          rx="14"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-strong)"
+        />
+        <rect x="183" y="19" width="34" height="5" rx="2.5" fill="var(--border-strong)" />
+
+        {/* Header */}
+        <text x="150" y="44" fontSize="8.5" fill="var(--fg)">
+          Adoração Perpétua
+        </text>
+        <rect x="150" y="50" width="60" height="3" fill="var(--muted-2)" opacity="0.6" />
+
+        {/* Weekday picker, Wednesday active */}
+        {["D", "S", "T", "Q", "Q", "S", "S"].map((day, i) => (
+          <g key={i}>
+            {i === 3 && <rect x={149 + i * 14.6} y="60" width="13" height="15" fill="var(--fg)" />}
+            <text
+              x={155.5 + i * 14.6}
+              y="70.5"
+              fontSize="6.5"
+              textAnchor="middle"
+              fill={i === 3 ? "var(--bg)" : "var(--muted)"}
+            >
+              {day}
             </text>
           </g>
         ))}
 
-        {/* Diverging bars around zero, forecast weeks translucent */}
-        <line x1="90" y1={ZERO_Y + 0.5} x2="378" y2={ZERO_Y + 0.5} stroke="var(--border-strong)" />
-        {CASH_IN.map((value, i) => {
-          const forecast = i >= FORECAST_FROM;
-          const grow: Variants = {
-            hidden: { scaleY: 0, opacity: forecast ? 0.35 : 1 },
-            visible: {
-              scaleY: 1,
-              opacity: forecast ? 0.35 : 1,
-              transition: { delay: barDelay(i), duration: 0.6, ease: EASE },
-            },
-          };
+        {/* Hourly shifts */}
+        {SHIFTS.map((shift, i) => {
+          const top = 84 + i * 24;
+          const open = shift.width === 0;
           return (
-            <g key={i}>
-              <motion.rect
-                x={BAR_X(i)}
-                y={ZERO_Y - value}
-                width="11"
-                height={value}
-                fill="var(--accent)"
-                style={{ transformBox: "fill-box", originY: 1 }}
-                variants={grow}
+            <motion.g key={shift.hour} variants={fadeUp(0.1 + i * 0.07)}>
+              <text x="150" y={top + 12} fontSize="6.5" fill="var(--muted)">
+                {shift.hour}
+              </text>
+              <rect
+                x="167.5"
+                y={top + 3.5}
+                width="83"
+                height="14"
+                fill={open ? "var(--accent-dim)" : "var(--bg)"}
+                stroke={open ? "var(--accent)" : "var(--border)"}
               />
-              <motion.rect
-                x={BAR_X(i)}
-                y={ZERO_Y + 1}
-                width="11"
-                height={CASH_OUT[i]}
-                fill="var(--muted-2)"
-                style={{ transformBox: "fill-box", originY: 0 }}
-                variants={grow}
-              />
-            </g>
+              {open ? (
+                <text x="173" y={top + 13} fontSize="6.5" letterSpacing="0.5" fill="var(--accent)">
+                  VAGO · ASSUMIR
+                </text>
+              ) : (
+                <rect x="173" y={top + 8.5} width={shift.width} height="3.5" fill="var(--fg)" opacity="0.6" />
+              )}
+            </motion.g>
           );
         })}
 
-        <line
-          x1={BAR_X(FORECAST_FROM) - 4.75}
-          y1="112"
-          x2={BAR_X(FORECAST_FROM) - 4.75}
-          y2="280"
-          stroke="var(--muted)"
-          strokeDasharray="3 3"
-        />
-        <text x={BAR_X(FORECAST_FROM) + 1} y="120" fontSize="7" letterSpacing="0.6" fill="var(--muted)">
-          PREVISÃO
-        </text>
-
-        {/* Running balance */}
-        <motion.polyline
-          points={balancePoints(0, FORECAST_FROM)}
-          fill="none"
-          stroke="var(--fg)"
-          strokeWidth="1.25"
-          variants={{
-            hidden: { pathLength: 0 },
-            visible: { pathLength: 1, transition: { delay: 0.6, duration: 0.9, ease: "easeOut" } },
-          }}
-        />
-        <motion.polyline
-          points={balancePoints(FORECAST_FROM, CASH_IN.length - 1)}
-          fill="none"
-          stroke="var(--fg)"
-          strokeWidth="1.25"
-          strokeDasharray="2.5 2.5"
-          variants={{
-            hidden: { opacity: 0 },
-            visible: { opacity: 0.7, transition: { delay: 1.4, duration: 0.5 } },
-          }}
-        />
+        {/* Bottom navigation */}
+        <line x1="139" y1="262.5" x2="261" y2="262.5" stroke="var(--border)" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <rect
+            key={i}
+            x={152 + i * 22}
+            y="270"
+            width="9"
+            height="8"
+            rx="1.5"
+            fill={i === 2 ? "var(--fg)" : "var(--muted-2)"}
+            opacity={i === 2 ? 1 : 0.55}
+          />
+        ))}
       </motion.g>
     </svg>
   );
@@ -501,7 +563,8 @@ const VISUALS: Record<ProjectVisualKind, () => React.ReactElement> = {
   agent: AgentVisual,
   gsfront: GsFrontVisual,
   manageradv: ManagerAdvVisual,
-  caixanovo: CaixaNovoVisual,
+  sellora: SelloraVisual,
+  divina: DivinaVisual,
 };
 
 export function ProjectVisual({ visual }: { visual: ProjectVisualKind }) {
